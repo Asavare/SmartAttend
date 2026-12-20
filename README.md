@@ -17,30 +17,14 @@ Built with **Python, Flask, SQLite, HTML, CSS, and JavaScript**.
 
 Asterfield Senior Secondary School is a fictional school. All seeded people and attendance records are synthetic.
 
-## Quick start
+## Live Deployment
 
-Requires Python 3.12 or later (the regression suite was executed with Python 3.12). Use a local writable filesystem.
+SmartAttend is deployed on PythonAnywhere.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python seed.py
-python app.py
-```
+[View Live Application](https://asavare.pythonanywhere.com)
 
-On Windows, activate with `.venv\Scripts\activate` instead. Open <http://127.0.0.1:5000>.
-
-**Only run `seed.py` when setting up a fresh sample database.** It refuses to overwrite an existing one. For an upgrade of a working installation, use the release installer, preserve `data/smartattend.db`, install dependencies, and start the app.
-
-| Local sample account | Identity | Password |
-|---|---|---|
-| Administrator | admin | Admin@123 |
-| Teacher | teacher01@smartattend.demo | Teacher@123 |
-
-These are intentionally known sample credentials for an offline demonstration. They are rejected in HTTPS deployment mode. Never reuse them for real school accounts. A local administrator can set unique credentials with `reset_password.py`.
-
-The sample dataset contains 1,000 students, 40 teachers, 20 classes, 12 subjects, 100 assignments and 25,000 attendance entries. The sample academic year and historical records are fixed to 2026–2027 for reproducible demonstrations; use report date filters around 14–18 December 2026 to see the original sample records. The application supports yearly rollover.
+The hosted application uses a fictional dataset of
+1,000 students and 40 teachers for demonstration purposes.
 
 ## Architecture
 

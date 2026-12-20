@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in · SmartAttend</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+</head>
+<body class="sa-login">
+  <main class="sa-login-main">
+    <div class="login-school"><strong>SmartAttend</strong><span>Asterfield Senior Secondary School</span></div>
+    <section class="sa-login-form">
+      <h1>Sign in</h1>
+      <p class="muted">Enter your school account details.</p>
+      {% for category,message in get_flashed_messages(with_categories=true) %}<div class="alert {{category}}" role="status">{{message}}</div>{% endfor %}
+      <form method="post" action="{{url_for('auth.login')}}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="role">Account type</label>
+        <select id="role" name="role"><option value="teacher" {% if selected_role=='teacher' %}selected{% endif %}>Teacher</option><option value="admin" {% if selected_role=='admin' %}selected{% endif %}>Administrator</option></select>
+        <label id="identity-label" for="identity">{{ 'Username' if selected_role=='admin' else 'Email address' }}</label>
+        <input id="identity" name="identity" type="text" autocomplete="username" maxlength="254" required>
+        <label for="password">Password</label>
+        <div class="sa-password"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required><button type="button" id="password-toggle" aria-pressed="false">Show</button></div>
+        <button class="primary-button" type="submit">Sign in</button>
+      </form>
+    </section>
+    <p class="login-help">Need account access? Contact your school administrator.</p>
+  </main>
+  <script src="{{url_for('static',filename='js/interface.js')}}" defer></script>
+</body>
+</html>

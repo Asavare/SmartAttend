@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartAttend{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="sa-app">
+  {% set route = request.endpoint %}
+  {% set admin = session.get('role') == 'admin' %}
+  {% set names = {'admin.dashboard':'Overview','teacher.dashboard':'Overview','admin.students':'Students','admin.teachers':'Teachers','admin.assignments':'Classes & assignments','reports.index':'Attendance reports','reports.student_history':'Student history','teacher.mark_attendance':'Attendance register','school.operations':'School operations','teacher.schedule':'Timetable','teacher.students':'My students','teacher.student':'Student details','teacher.profile':'My profile','auth.change_password':'Change password','school.timetable':'Timetable & holidays','school.leave':'Student leave','school.corrections':'Attendance corrections','school.audit':'Attendance audit','school.reactivate':'Inactive records','school.import_students':'Import students','school.settings':'Academic settings','school.promote':'Year-end promotion','school.promotion_history':'Promotion history'} %}
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <aside class="sa-sidebar">
+    <a class="sa-brand" href="{{ url_for('auth.home') }}"><span>SmartAttend<small>Asterfield Senior Secondary School</small></span></a>
+    <nav aria-label="Main navigation" class="sa-nav">
+      <div class="nav-caption">{{ 'School' if admin else 'Teaching' }}</div>
+      <a href="{{ url_for('auth.home') }}" {% if route in ['admin.dashboard','teacher.dashboard','teacher.mark_attendance'] %}aria-current="page"{% endif %}>Overview</a>
+      {% if admin %}
+      <a href="{{ url_for('admin.students') }}" {% if route == 'admin.students' %}aria-current="page"{% endif %}>Students</a>
+      <a href="{{ url_for('admin.teachers') }}" {% if route == 'admin.teachers' %}aria-current="page"{% endif %}>Teachers</a>
+      <a href="{{ url_for('admin.assignments') }}" {% if route == 'admin.assignments' %}aria-current="page"{% endif %}>Classes & assignments</a>
+      {% else %}
+      <a href="{{url_for('teacher.schedule')}}" {% if route=='teacher.schedule' %}aria-current="page"{% endif %}>My timetable</a>
+      <a href="{{url_for('teacher.students')}}" {% if route in ['teacher.students','teacher.student'] %}aria-current="page"{% endif %}>My students & alerts</a>
+      {% endif %}
+      <div class="nav-caption">Attendance</div>
+      <a href="{{ url_for('reports.index') }}" {% if route in ['reports.index','reports.student_history'] %}aria-current="page"{% endif %}>Reports</a>
+      {% if admin %}
+      <a href="{{url_for('school.corrections')}}" {% if route=='school.corrections' %}aria-current="page"{% endif %}>Corrections</a>
+      <a href="{{url_for('school.audit')}}" {% if route=='school.audit' %}aria-current="page"{% endif %}>Change history</a>
+      {% endif %}
+      <div class="nav-caption">Settings</div>
+      {% if admin %}
+      <a href="{{url_for('school.operations')}}" {% if route in ['school.operations','school.timetable','school.leave','school.reactivate','school.import_students','school.settings','school.promote','school.promotion_history'] %}aria-current="page"{% endif %}>School operations</a>
+      {% else %}
+      <a href="{{url_for('teacher.profile')}}" {% if route=='teacher.profile' %}aria-current="page"{% endif %}>My profile</a>
+      {% endif %}
+      <a href="{{url_for('auth.change_password')}}" {% if route=='auth.change_password' %}aria-current="page"{% endif %}>Change password</a>
+    </nav>
+    <div class="sa-sidebar-bottom">{{ 'Administrator' if admin else 'Teacher' }}</div>
+  </aside>
+  <div class="sa-workspace">
+    <header class="sa-topbar">
+      <div class="sa-breadcrumb">{{ 'Administration' if admin else 'Teaching' }} <span>/</span> {{ names.get(route,'SmartAttend') }}</div>
+      <div class="sa-account">
+        <span class="sa-account-name">{{ session.get('full_name','User') }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout-button" type="submit">Sign out</button></form>
+      </div>
+    </header>
+    <main class="page sa-main" id="main-content">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/interface.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/register.js') }}" defer></script>
+</body>
+</html>

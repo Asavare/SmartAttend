@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "school_macros.html" as m with context %}
+{% block title %}Mark attendance · SmartAttend{% endblock %}
+{% block content %}
+<a class="text-link" href="{{url_for('teacher.dashboard')}}">← My classes</a>
+<header class="sa-heading"><div><h1>{{a.grade}}-{{a.section}} · {{a.subject_name}}</h1><p class="muted">Academic year {{a.academic_year}}</p></div><a class="sa-button sa-secondary" href="{{url_for('reports.index',class_id=a.class_id,subject_id=a.subject_id,year=a.academic_year)}}">Subject report</a></header>
+<section class="panel sa-date-panel"><form method="get" id="p9-date"><label for="day">Attendance date</label><div class="sa-date-row"><input id="day" name="day" type="date" value="{{day}}" max="{{today}}" min="{{min_day}}" required><button class="sa-button" type="submit">Load date</button></div></form></section>
+{% if previous %}<section class="panel"><h2>Attendance already recorded</h2><p>A previous assignment recorded this register. Its historical records are preserved.</p></section>
+{% elif holiday %}<section class="panel"><h2>School holiday</h2><p>{{holiday.title}} · Attendance is closed for this date.</p></section>
+{% elif pending %}<section class="panel"><h2>Correction awaiting review</h2><p>Request #{{pending.request_id}} is pending. The original attendance remains unchanged until approval.</p><a class="text-link" href="{{url_for('teacher.profile')}}">View my requests</a></section>
+{% elif not rows %}<section class="panel"><h2>No active students</h2></section>
+{% else %}
+<form method="post" action="{{url_for('teacher.mark_attendance',assignment_id=a.assignment_id,day=day)}}" id="p9-register-form">
+{{m.token()}}
+<input type="hidden" name="register_version" value="{{register_version}}">
+<section class="sa-mark-summary" aria-label="Live attendance totals">{% for label in ['Present','Absent','Late','Excused','Unmarked'] %}<div class="sa-mark-metric" data-kind="{{label|lower}}"><span>{{label}}</span><strong data-p9-count="{{label}}">0</strong></div>{% endfor %}</section>
+{% if locked %}<div class="alert warning">Existing marks are older than the {{days}}-day direct-edit window. Changes to saved marks require administrator approval.</div>{% endif %}
+<section class="panel"><div class="sa-panel-head"><div><h2>Student register</h2><p class="muted">{{rows|length}} active students · {{day}}</p></div><button class="sa-button sa-secondary" id="p9-all-present" type="button">Mark unmarked present</button></div>
+<div class="p9-register-tools"><label for="p9-student-search">Search students</label><input id="p9-student-search" type="search" placeholder="Name, admission no., roll number" autocomplete="off"><small class="muted">Keyboard shortcuts: P present, A absent, L late, E excused (focus a status button).</small></div>
+<div class="table-wrap"><table class="p9-register"><thead><tr><th>Roll / Student</th><th>Attendance status</th></tr></thead><tbody>
+{% for r in rows %}<tr data-register-row data-search="{{r.full_name}} {{r.admission_no}} {{r.roll_no}}"><td><strong>{{r.roll_no}} · {{r.full_name}}</strong><small>{{r.admission_no}}</small>{% if r.approved_leave %}<span class="p9-badge warn">Approved leave</span>{% endif %}</td><td>
+{% set selected=r.status or ('Excused' if r.approved_leave else '') %}
+<select class="p9-native-status" required aria-label="Status for {{r.full_name}}" name="s{{r.student_id}}"><option value="">Select status</option>{% for o in options %}<option value="{{o}}" {% if selected==o %}selected{% endif %}>{{o}}</option>{% endfor %}</select>
+<div class="p9-status-buttons" role="group" aria-label="Status for {{r.full_name}}" hidden>{% for o in options %}<button type="button" class="p9-status-button" data-status="{{o}}" aria-pressed="{{'true' if o==selected else 'false'}}" title="{{o}}">{{o}}<small>{{o[0]}}</small></button>{% endfor %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if locked %}<label for="reason">Correction reason (required when changing existing marks)</label><textarea id="reason" name="reason" maxlength="500" rows="3" placeholder="Explain why the saved attendance needs correction"></textarea>{% endif %}
+<div class="sa-mark-footer"><span id="p9-progress" aria-live="polite"></span><button class="sa-button" type="submit">{{'Save or request correction' if locked else 'Save attendance'}}</button></div>
+</section></form>{% endif %}
+{% endblock %}

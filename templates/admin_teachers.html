@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage Teachers · SmartAttend{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('admin.dashboard') }}">← Dashboard</a>
+<h1>Manage teachers</h1>
+<section class="panel"><h2>Create teacher account</h2>
+<form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="field">Employee code<input name="employee_code" placeholder="Employee code (e.g. TCH041)" required></label>
+<label class="field">Full name<input name="full_name" placeholder="Teacher full name" required></label>
+<label class="field">Email<input name="email" type="email" placeholder="Teacher email" required></label>
+<label class="field">Initial password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Initial password (12+ characters)" required></label>
+<button class="primary-button" type="submit">Create teacher</button>
+</form></section>
+<section class="panel"><h2>Teacher directory <span class="count">{{ teachers|length }} active</span></h2>
+<div class="table-wrap directory-table"><table><thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Actions</th></tr></thead><tbody>
+{% for t in teachers %}<tr><td>{{ t.employee_code }}</td><td>{{ t.full_name }}</td><td>{{ t.email }}</td><td>
+<details><summary>Edit</summary><form method="post" action="{{ url_for('admin.edit_teacher', teacher_id=t.teacher_id) }}" class="edit-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="employee_code" value="{{ t.employee_code }}" required><input name="full_name" value="{{ t.full_name }}" required><input name="email" type="email" value="{{ t.email }}" required>
+<button class="small-button">Save changes</button></form>
+<form method="post" action="{{ url_for('admin.delete_teacher', teacher_id=t.teacher_id) }}" data-confirm="Deactivate this teacher?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-button">Deactivate</button></form>
+</details></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

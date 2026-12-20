@@ -1,0 +1,8 @@
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro badge(status) %}<span class="p9-badge {{ {'Completed':'good','Approved':'good','Pending':'warn','In progress':'warn','Overdue':'bad','Rejected':'bad','Upcoming':'neutral','Recorded by previous assignment':'neutral'}.get(status,'neutral') }}">{{status}}</span>{% endmacro %}
+{% macro schedule(items,holiday=none,now_day="") %}
+{% if holiday %}<div class="p9-empty">School holiday: {{ holiday }}</div>{% elif not items %}<div class="p9-empty">No scheduled classes for this date.</div>{% else %}
+<div class="table-wrap"><table class="p9-table"><thead><tr><th>Time</th><th>Class</th><th>Subject</th><th>Marked</th><th>Status</th><th></th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{item.starts_at}}–{{item.ends_at}}</td><td>{{item.grade}}-{{item.section}}</td><td>{{item.subject_name}}</td><td>{{item.marked}}/{{item.total}}</td><td>{{badge(item.status)}}</td><td>{% if item.status != 'Recorded by previous assignment' and item.total and item.day <= now_day %}<a class="sa-button sa-secondary" href="{{url_for('teacher.mark_attendance',assignment_id=item.assignment_id,day=item.day)}}">{{ 'View register' if item.status=='Completed' else 'Mark attendance' }}</a>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% endmacro %}

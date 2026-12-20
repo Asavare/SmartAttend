@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Overview · SmartAttend{% endblock %}
+{% block content %}
+<header class="sa-heading">
+  <div><h1>School overview</h1><p class="muted">{{ school_date }} · Academic year {{ school_year }}</p></div>
+  <a class="sa-button" href="{{url_for('reports.index')}}">Attendance reports</a>
+</header>
+<section class="stats-grid" aria-label="School totals">
+  {% for label,value in [('Active students',counts.students),('Active teachers',counts.teachers),('Classes',counts.classes),('Subjects',counts.subjects),('Attendance records',counts.attendance)] %}
+  <article class="stat-card"><p>{{label}}</p><strong>{{ "{:,}".format(value) }}</strong></article>
+  {% endfor %}
+</section>
+<div class="dashboard-columns">
+  <section class="panel"><h2>School directory</h2>
+    <div class="action-list">
+      {% for endpoint,label,description in [('admin.students','Students','Add and update enrollment records'),('admin.teachers','Teachers','Manage staff accounts'),('admin.assignments','Classes & assignments','Maintain teaching allocations')] %}
+      <a href="{{url_for(endpoint)}}"><div><strong>{{label}}</strong><small>{{description}}</small></div><span aria-hidden="true">›</span></a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel"><h2>Daily operations</h2><div class="action-list">
+    {% for endpoint,label,description in [('school.timetable','Timetable','Class schedules and school holidays'),('school.corrections','Corrections','Review teachers’ requests'),('school.leave','Student leave','Record approved leave'),('school.promote','Year-end promotion','Move students to the next grade')] %}
+    <a href="{{url_for(endpoint)}}"><div><strong>{{label}}</strong><small>{{description}}</small></div><span aria-hidden="true">›</span></a>
+    {% endfor %}
+  </div></section>
+</div>
+{% endblock %}

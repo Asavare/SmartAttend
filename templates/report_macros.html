@@ -1,0 +1,36 @@
+{% macro rate(value) -%}
+  {% if value is none %}—{% else %}{{ "%.1f"|format(value) }}%{% endif %}
+{%- endmacro %}
+{% macro metrics(summary, population=none, shortage=none, no_rate=none) %}
+<section class="r-metrics" aria-label="Report summary">
+  <article class="r-card"><span>Attendance rate</span><strong>{{ rate(summary.rate) }}</strong><small>{{ summary.attended }} / {{ summary.eligible }} eligible records</small></article>
+  <article class="r-card"><span>Recorded attendance</span><strong>{{ "{:,}".format(summary.total) }}</strong><small>Subject periods, not school days</small></article>
+  {% if population is not none %}
+  <article class="r-card"><span>Students in scope</span><strong>{{ population }}</strong><small>{{ no_rate }} without eligible records</small></article>
+  <article class="r-card"><span>Below threshold</span><strong class="r-low">{{ shortage }}</strong><small>Excludes students with no rate</small></article>
+  {% else %}
+  <article class="r-card"><span>Present + Late</span><strong>{{ summary.attended }}</strong></article>
+  <article class="r-card"><span>Absent</span><strong class="r-low">{{ summary.counts.Absent }}</strong></article>
+  {% endif %}
+</section>
+{% endmacro %}
+{% macro status_legend(summary, statuses, colors) %}
+<div class="r-legend">
+  {% for status in statuses %}
+  <div><span class="r-dot" data-status="{{status}}"></span><span>{{ status }}</span><strong>{{ "{:,}".format(summary.counts[status]) }}</strong></div>
+  {% endfor %}
+</div>
+{% endmacro %}
+{% macro comparison(items) %}
+  {% if items %}
+    <div class="r-comparison">
+      {% for item in items %}
+      <div class="r-bar-row">
+        <div><span>{{ item.label }}</span><strong>{{ rate(item.rate) }}</strong></div>
+        <progress class="r-bar-track" value="{{item.rate or 0}}" max="100" aria-label="{{item.label}} attendance rate"></progress>
+        <small>{{ item.attended }} / {{ item.eligible }} eligible records</small>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}<p class="muted">No recorded attendance in this period.</p>{% endif %}
+{% endmacro %}

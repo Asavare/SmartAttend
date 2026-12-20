@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% import 'school_macros.html' as m with context %}{% block title %}Timetable · SmartAttend{% endblock %}{% block content %}
+<header class="sa-heading"><div><h1>My timetable</h1><p class="muted">Academic year {{year}}</p></div><a class="sa-button sa-secondary" href="{{url_for('teacher.dashboard')}}">Today</a></header>
+<section class="panel"><form method="get" class="p9-inline"><label>Date <input type="date" name="day" value="{{day}}" required></label><button class="sa-button" type="submit">Load schedule</button></form>{{m.schedule(items,holiday,today_date)}}</section>
+<section class="panel"><h2>Weekly timetable</h2><div class="table-wrap"><table><thead><tr><th>Weekday</th><th>Time</th><th>Class</th><th>Subject</th><th>Effective from</th></tr></thead><tbody>{% for s in weekly %}<tr><td>{{weekdays[s.weekday]}}</td><td>{{s.starts_at}}–{{s.ends_at}}</td><td>{{s.grade}}-{{s.section}}</td><td>{{s.subject_name}}</td><td>{{s.valid_from}}</td></tr>{% else %}<tr><td colspan="5">No timetable slots configured.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

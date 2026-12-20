@@ -1,0 +1,36 @@
+# Runtime and private data
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.bak
+*.backup
+*backup*/
+phase*_backup_*/
+.session-key
+.env
+.env.*
+*.pem
+*.key
+*.secret
+*.log
+
+# Local exports, archives, and uploaded data
+*.xlsx
+*.csv
+*.pdf
+*.zip
+
+# Python / editor / OS
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+.DS_Store
+.vscode/
+.idea/

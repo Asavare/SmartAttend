@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "report_macros.html" as m %}
+{% block title %}Student History · SmartAttend{% endblock %}
+{% block content %}
+<div class="r-page">
+  <a class="text-link" href="{{ back }}">← Back to reports</a>
+  <h1>{{ student.full_name }}</h1>
+  <p class="muted">{{ student.admission_no }} · Current class {{ student.grade }}-{{ student.section }} · Roll {{ student.roll_no }}{% if not student.is_active %} · Inactive{% endif %}</p>
+  <p class="muted">{{ f.start }} to {{ f.end }} · Same class, subject and year filters as your report.</p>
+  {{ m.metrics(summary) }}
+  {% set sid = student.student_id %}<div class="sa-actions report-export"><a class="sa-button sa-secondary" href="{{ report_export_url('xlsx',f,sid) }}">Download Excel</a><a class="sa-button sa-secondary" href="{{ report_export_url('pdf',f,sid) }}">Download PDF</a></div>
+<section class="r-card">
+    <h2>Attendance assessment</h2>
+    {% if summary.rate is none %}<span class="r-tag neutral">No eligible data</span>
+    {% elif summary.rate < f.threshold %}<span class="r-tag low">Below {{ f.threshold }}% threshold</span>
+    {% else %}<span class="r-tag good">Meets {{ f.threshold }}% threshold</span>{% endif %}
+    <p class="r-note">Late counts as attended. Excused and unrecorded periods are excluded from the rate.</p>
+    {{ m.status_legend(summary,statuses,colors) }}
+  </section>
+  <section class="r-card"><h2>Subject-wise attendance</h2>{{ m.comparison(subject_stats) }}</section>
+  <section class="r-card"><h2>Attendance history</h2>
+    {% if records %}<div class="r-table-wrap"><table class="r-table"><thead><tr><th>Date</th><th>Recorded class</th><th>Subject</th><th>Academic year</th><th>Teacher</th><th>Status</th></tr></thead>
+    <tbody>{% for r in records %}<tr><td>{{ r.attendance_date }}</td><td>{{ r.recorded_grade }}-{{ r.recorded_section }}</td><td>{{ r.subject_name }}</td><td>{{ r.academic_year }}</td><td>{{ r.teacher_name }}</td><td><span class="r-tag {{ {'Present':'good','Absent':'low','Late':'late','Excused':'neutral'}[r.status] }}">{{ r.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="r-empty">No records within the selected date and subject filters.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "report_macros.html" as m %}
+{% block title %}Attendance Reports · SmartAttend{% endblock %}
+{% block content %}
+<div class="r-page">
+  <a class="text-link" href="{{ url_for('auth.home') }}">← Dashboard</a>
+  <div class="r-heading">
+    <div><h1>Attendance reports</h1><p class="muted">{{ 'School-wide records' if session.role == 'admin' else 'Your active class and subject assignments' }} · {{ f.start }} to {{ f.end }}</p></div>
+    
+  </div>
+  {% set sid = none %}<div class="sa-actions report-export"><a class="sa-button sa-secondary" href="{{ report_export_url('xlsx',f,sid) }}">Download Excel</a><a class="sa-button sa-secondary" href="{{ report_export_url('pdf',f,sid) }}">Download PDF</a></div>
+<section class="r-card">
+    <h2>Report filters</h2>
+    <form method="get" action="{{ url_for('reports.index') }}" class="r-filters">
+      <div><label for="period">Period</label><select id="period" name="period">
+      {% for v,l in [('daily','Today'),('weekly','Last 7 days'),('monthly','This month'),('custom','Custom dates')] %}<option value="{{ v }}" {% if f.period==v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></div>
+      <div><label for="start">From</label><input type="date" id="start" name="start" value="{{ f.start }}" max="{{ f.today }}" required></div>
+      <div><label for="end">To</label><input type="date" id="end" name="end" value="{{ f.end }}" max="{{ f.today }}" required></div>
+      <div><label for="class_id">Class</label><select id="class_id" name="class_id"><option value="">All classes</option>
+      {% for c in classes %}<option value="{{ c.class_id }}" {% if f.class_id==c.class_id %}selected{% endif %}>{{ c.grade }}-{{ c.section }}</option>{% endfor %}</select></div>
+      <div><label for="subject_id">Subject</label><select id="subject_id" name="subject_id"><option value="">All subjects</option>
+      {% for s in subjects %}<option value="{{ s.subject_id }}" {% if f.subject_id==s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>{% endfor %}</select></div>
+      <div><label for="year">Academic year</label><select name="year" id="year"><option value="">All years</option>{% for y in years %}<option {% if f.year==y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+      <div><label for="q">Student search</label><input type="search" id="q" name="q" value="{{ f.q }}" placeholder="Name, admission no., roll" maxlength="100"></div>
+      <div><label for="threshold">Shortage threshold (%)</label><input type="number" id="threshold" name="threshold" value="{{ f.threshold }}" min="0" max="100" required></div>
+      <div class="r-filter-actions"><button class="r-primary" type="submit">Apply filters</button><a href="{{ url_for('reports.index') }}">Reset</a></div>
+      <label class="r-check"><input name="shortage" type="checkbox" value="1" {% if f.shortage %}checked{% endif %}> Show only shortage students in directory</label>
+    </form>
+  </section>
+  {{ m.metrics(summary, student_count, shortage_count, no_rate) }}
+  <p class="r-note">Attendance rate = (Present + Late) ÷ (Present + Late + Absent). Excused and unrecorded periods are excluded. The shortage list uses the exact unrounded rate, below {{ f.threshold }}%.</p>
+  <section class="r-chart-grid">
+    <article class="r-card">
+      <h2>Attendance breakdown</h2>
+      {% if summary.total %}
+      <div class="r-donut-layout">
+        <canvas id="status-chart" width="220" height="220" role="img" aria-label="Attendance status distribution. Values in adjacent legend."></canvas>
+        <div>{{ m.status_legend(summary,statuses,colors) }}</div>
+      </div>
+      {% else %}<p class="muted">No attendance records for these filters.</p>{{ m.status_legend(summary,statuses,colors) }}{% endif %}
+    </article>
+    <article class="r-card">
+      <h2>Daily attendance trend</h2>
+      {% if trend %}
+      <div class="r-trend-wrap"><canvas id="trend-chart" role="img" aria-label="Attendance rates by recorded date. Values in the daily figures table."></canvas></div>
+      <small class="muted">Only dates with recorded attendance are shown. Gaps indicate days with no recorded attendance.</small>
+      <details><summary>Daily figures</summary><div class="r-table-wrap"><table class="r-table"><thead><tr><th>Date</th><th>Rate</th><th>Eligible</th><th>Recorded</th></tr></thead><tbody>{% for d in trend %}<tr><td>{{ d.label }}</td><td>{{ m.rate(d.rate) }}</td><td>{{ d.eligible }}</td><td>{{ d.total }}</td></tr>{% endfor %}</tbody></table></div></details>
+      {% else %}<p class="muted">No daily records to plot.</p>{% endif %}
+    </article>
+    <article class="r-card"><h2>Class comparison</h2>{{ m.comparison(class_stats) }}</article>
+    <article class="r-card"><h2>Subject comparison</h2>{{ m.comparison(subject_stats) }}</article>
+  </section>
+  <section class="r-card">
+    <h2>Student attendance directory</h2>
+    <p class="muted">{{ table|length }} shown · {{ shortage_count }} below {{ f.threshold }}% · sorted lowest rate first. Class and roll show current enrollment; history uses the class recorded in the assignment.</p>
+    {% if table %}
+    <div class="r-table-wrap"><table class="r-table">
+      <thead><tr><th>Student / admission no.</th><th>Class</th><th>Roll</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Rate</th><th>Assessment</th><th>History</th></tr></thead>
+      <tbody>{% for r in table %}<tr>
+        <td><strong>{{ r.student.full_name }}</strong><small>{{ r.student.admission_no }}{% if not r.student.is_active %} · Inactive{% endif %}</small></td><td>{{ r.student.grade }}-{{ r.student.section }}</td><td>{{ r.student.roll_no }}</td>
+        {% for status in statuses %}<td>{{ r.metrics.counts[status] }}</td>{% endfor %}
+        <td><strong>{{ m.rate(r.metrics.rate) }}</strong></td>
+        <td>{% if r.metrics.rate is none %}<span class="r-tag neutral">No eligible data</span>{% elif r.low %}<span class="r-tag low">Shortage</span>{% else %}<span class="r-tag good">On track</span>{% endif %}</td>
+        <td><a href="{{ r.url }}">View history</a></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="r-empty">No students match these filters.</p>{% endif %}
+  </section>
+</div>
+<div hidden id="report-chart-data" data-report='{{ {'summary':summary,'trend':trend,'statuses':statuses,'colors':colors,'today':f.today}|tojson|forceescape }}'></div>
+<script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Assignments · SmartAttend{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('admin.dashboard') }}">← Dashboard</a>
+<h1>Classes, subjects & assignments</h1>
+<section class="panel"><h2>Assign a teacher</h2>
+<form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="assign">
+<label class="field">Teacher<select name="teacher_id" required><option value="">Select teacher</option>{% for t in teachers %}<option value="{{ t.teacher_id }}">{{ t.full_name }} ({{ t.employee_code }})</option>{% endfor %}</select></label>
+<label class="field">Class<select name="class_id" required><option value="">Select class</option>{% for c in classes %}<option value="{{ c.class_id }}">Class {{ c.grade }}-{{ c.section }}</option>{% endfor %}</select></label>
+<label class="field">Subject<select name="subject_id" required><option value="">Select subject</option>{% for s in subjects %}<option value="{{ s.subject_id }}">{{ s.subject_name }}</option>{% endfor %}</select></label>
+<button class="primary-button">Create assignment</button></form>
+<p class="muted small">The database permits one teacher per class/subject combination for the academic year.</p></section>
+<div class="two-col">
+<section class="panel"><h2>Add class</h2><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="add_class">
+<label class="field">Grade<select name="grade"><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></label>
+<label class="field">Section<select name="section">{% for sec in ['A','B','C','D','E'] %}<option>{{ sec }}</option>{% endfor %}</select></label><button class="small-button">Add class</button></form></section>
+<section class="panel"><h2>Add subject</h2><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="add_subject"><label class="field">Subject name<input name="subject_name" placeholder="Subject name" required></label><button class="small-button">Add subject</button></form></section>
+</div>
+<section class="panel"><h2>Current assignments <span class="count">{{ assignments|length }}</span></h2>
+<div class="table-wrap directory-table"><table><thead><tr><th>Teacher</th><th>Class</th><th>Subject</th><th>Year</th><th></th></tr></thead><tbody>
+{% for a in assignments %}<tr><td>{{ a.full_name }}</td><td>{{ a.grade }}-{{ a.section }}</td><td>{{ a.subject_name }}</td><td>{{ a.academic_year }}</td><td><form method="post" action="{{ url_for('admin.delete_assignment', assignment_id=a.assignment_id) }}" data-confirm="Remove this assignment?"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="danger-button">Remove</button></form></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

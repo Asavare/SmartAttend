@@ -67,10 +67,15 @@ def prepare_database():
             raise RuntimeError(
                 "Existing database is missing the academic operations schema. Restore a compatible backup."
             )
-        if db.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() != "wal":
-            raise RuntimeError(
-                "SQLite WAL mode unavailable; use a local writable filesystem."
-            )
+        journal = os.getenv("SMARTATTEND_SQLITE_JOURNAL", "WAL").upper()
+        statements = {
+            "WAL": "PRAGMA journal_mode=WAL",
+            "DELETE": "PRAGMA journal_mode=DELETE",
+        }
+        if journal not in statements:
+            raise RuntimeError("SMARTATTEND_SQLITE_JOURNAL must be WAL or DELETE.")
+        if db.execute(statements[journal]).fetchone()[0].upper() != journal:
+            raise RuntimeError("Configured SQLite journal mode is unavailable.")
         ensure_security_tables(db)
         for statement in INDEXES:
             db.execute(statement)
